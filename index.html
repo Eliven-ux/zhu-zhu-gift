@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>致猪猪2026 🌸</title>
+<style>
+  /* ====== 字体 ====== */
+  @import url('https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=ZCOOL+XiaoWei&family=Noto+Serif+SC:wght@300;400;600&display=swap');
+
+  /* ====== CSS变量 莫兰迪色系 ====== */
+  :root {
+    --cream:      #f5f0ea;
+    --blush:      #ddb8a4;
+    --dusty-rose: #c9908a;
+    --sage:       #a9b8a4;
+    --mist-blue:  #9db0bc;
+    --lavender:   #b8aacc;
+    --warm-tan:   #c4aa90;
+    --soft-gold:  #d4b896;
+    --text-main:  #5c4a3a;
+    --text-light: #8a7060;
+    --white-fade: rgba(255,255,255,0.72);
+    --card-bg:    rgba(250,245,238,0.88);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--cream);
+    background-image:
+      radial-gradient(ellipse at 10% 20%, rgba(185,167,192,0.18) 0%, transparent 55%),
+      radial-gradient(ellipse at 85% 70%, rgba(169,184,164,0.2) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(221,184,164,0.12) 0%, transparent 70%);
+    font-family: 'Noto Serif SC', serif;
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ====== 漂浮花瓣 ====== */
+  .petals-wrap { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: hidden; }
+  .petal {
+    position: absolute;
+    top: -40px;
+    opacity: 0;
+    animation: fall linear infinite;
+  }
+  @keyframes fall {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 0.7; }
+    80%  { opacity: 0.5; }
+    100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* ====== 背景音乐按钮 ====== */
+  #music-btn {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 999;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 2px solid var(--dusty-rose);
+    background: var(--white-fade);
+    backdrop-filter: blur(8px);
+    cursor: pointer;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 12px rgba(180,140,130,0.2);
+    transition: transform 0.2s;
+  }
+  #music-btn:hover { transform: scale(1.1); }
+  #music-btn.playing { animation: spin 4s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ====== 音乐弹窗 ====== */
+  .music-popup {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: rgba(0,0,0,0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+  }
+  .music-popup.show { opacity: 1; visibility: visible; }
+  .music-popup-box {
+    background: #fff;
+    border-radius: 20px;
+    padding: 36px 32px;
+    max-width: 360px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.15);
+    font-family: 'ZCOOL XiaoWei', serif;
+  }
+  .music-popup-emoji { font-size: 52px; margin-bottom: 16px; }
+  .music-popup-title { font-size: 22px; color: var(--dusty-rose); margin-bottom: 10px; font-weight: bold; }
+  .music-popup-text { font-size: 15px; color: var(--text-main); line-height: 1.7; margin-bottom: 28px; }
+  .music-popup-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .popup-btn {
+    padding: 10px 24px;
+    border-radius: 30px;
+    font-size: 15px;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.15s;
+    font-family: inherit;
+  }
+  .popup-btn:hover { transform: scale(1.05); }
+  .popup-btn-primary { background: var(--dusty-rose); color: #fff; }
+  .popup-btn-secondary { background: #f0ebe8; color: var(--text-main); }
+
+  /* ====== 页面容器 ====== */
+  .page { max-width: 1100px; margin: 0 auto; padding: 0 40px 60px; position: relative; z-index: 1; }
+
+  /* ====== 区块入场渐隐 ====== */
+  .page > * {
+    opacity: 0;
+    transition: opacity 0.55s ease;
+  }
+  .page > .page-active {
+    opacity: 1;
+  }
+  .hero { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+
+  /* ====== 首屏 Hero ====== */
+  .hero {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 60px;
+    padding: 72px 0 48px;
+    position: relative;
+  }
+  .hero-text {
+    text-align: left;
+    flex: 1;
+    max-width: 480px;
+  }
+  .hero-deco {
+    font-size: 28px;
+    letter-spacing: 8px;
+    opacity: 0.5;
+    margin-bottom: 12px;
+  }
+  .hero-title {
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: clamp(32px, 3.5vw, 52px);
+    color: var(--dusty-rose);
+    line-height: 1.35;
+    text-shadow: 1px 2px 8px rgba(200,140,130,0.18);
+    margin-bottom: 12px;
+  }
+  .hero-sub {
+    font-size: 15px;
+    color: var(--text-light);
+    letter-spacing: 3px;
+    margin-bottom: 20px;
+  }
+  .hero-side {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  /* ====== 比熊犬 ====== */
+  .cat-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 10px 0;
+    position: relative;
+    height: 90px;
+  }
+  #cat-sprite {
+    position: absolute;
+    transition: transform 0.15s ease-out;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.12));
+  }
+
+  /* ====== 绣球花装饰 ====== */
+  .hydrangea-row {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin: 12px 0;
+    flex-wrap: wrap;
+  }
+
+  /* ====== 通用分区卡片 ====== */
+  .section {
+    background: var(--card-bg);
+    border-radius: 20px;
+    padding: 28px 22px;
+    margin-bottom: 28px;
+    box-shadow: 0 4px 24px rgba(180,150,130,0.12), 0 1px 4px rgba(180,150,130,0.08);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,0.6);
+    position: relative;
+    overflow: hidden;
+  }
+  .section::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--blush), var(--lavender), var(--sage));
+    border-radius: 20px 20px 0 0;
+  }
+
+  .section-tag {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--dusty-rose);
+    background: rgba(201,144,138,0.1);
+    border: 1px solid rgba(201,144,138,0.3);
+    border-radius: 20px;
+    padding: 2px 10px;
+    margin-bottom: 10px;
+  }
+  .section-title {
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: clamp(20px, 2vw, 26px);
+    color: var(--text-main);
+    margin-bottom: 16px;
+    line-height: 1.4;
+    letter-spacing: 1px;
+  }
+
+  /* ====== 信件 ====== */
+  .letter-body {
+    font-size: 15px;
+    line-height: 1.9;
+    color: var(--text-main);
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .letter-line {
+    display: block;
+    margin-bottom: 14px;
+  }
+
+  /* ====== 运势区 ====== */
+  .fortune-item {
+    background: rgba(255,255,255,0.5);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    border-left: 3px solid var(--lavender);
+  }
+  .fortune-item p {
+    font-size: 14px;
+    line-height: 1.85;
+    color: var(--text-main);
+  }
+  .fortune-note {
+    margin-top: 14px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--dusty-rose);
+    font-style: italic;
+    letter-spacing: 1px;
+  }
+  .fortune-summary {
+    background: linear-gradient(135deg, rgba(185,167,192,0.18), rgba(169,184,164,0.15));
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-top: 14px;
+    font-size: 14px;
+    line-height: 1.9;
+    color: var(--text-main);
+    border: 1px solid rgba(185,167,192,0.25);
+  }
+
+  /* ====== 礼物区（每份礼物独立一页） ====== */
+  .gift-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 60px 0;
+  }
+  .gift-page-inner {
+    background: var(--card-bg);
+    border-radius: 20px;
+    padding: 32px 24px;
+    max-width: 680px;
+    width: 100%;
+    box-shadow: 0 4px 24px rgba(180,150,130,0.12), 0 1px 4px rgba(180,150,130,0.08);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,0.6);
+    position: relative;
+    overflow: hidden;
+  }
+  .gift-page-inner::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--blush), var(--lavender), var(--sage));
+    border-radius: 20px 20px 0 0;
+  }
+  .gift-page-title {
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: clamp(22px, 5vw, 30px);
+    color: var(--text-main);
+    margin-bottom: 8px;
+    text-align: center;
+  }
+  .gift-page-sub {
+    font-size: 13px;
+    color: var(--text-light);
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .gift-card {
+    background: rgba(255,255,255,0.55);
+    border-radius: 16px;
+    padding: 20px 18px;
+    border: 1px solid rgba(255,255,255,0.7);
+    box-shadow: 0 2px 12px rgba(180,150,130,0.1);
+  }
+  .gift-card-title {
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: 18px;
+    color: var(--dusty-rose);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .gift-lock-area label {
+    display: block;
+    font-size: 13px;
+    color: var(--text-light);
+    margin-bottom: 8px;
+  }
+  .gift-question {
+    font-size: 14px;
+    color: var(--text-main);
+    font-weight: 600;
+    background: rgba(201,144,138,0.1);
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    border-left: 3px solid var(--dusty-rose);
+  }
+  .gift-input-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .gift-input {
+    flex: 1;
+    height: 40px;
+    border: 1.5px solid rgba(201,144,138,0.4);
+    border-radius: 10px;
+    padding: 0 12px;
+    font-size: 15px;
+    background: rgba(255,255,255,0.8);
+    color: var(--text-main);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .gift-input:focus { border-color: var(--dusty-rose); }
+  .gift-submit {
+    height: 40px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--dusty-rose), var(--blush));
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    white-space: nowrap;
+  }
+  .gift-submit:hover { opacity: 0.88; }
+  .gift-submit:active { transform: scale(0.96); }
+  .gift-error {
+    font-size: 13px;
+    color: var(--dusty-rose);
+    margin-top: 8px;
+    display: none;
+    text-align: center;
+    font-weight: 500;
+  }
+  .gift-error.show { display: block; animation: shake 0.4s ease; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+
+  /* 礼物内容（解锁后） */
+  .gift-content { display: none; }
+  .gift-content.unlocked { display: block; animation: fadeUp 0.6s ease; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .gift-img-placeholder {
+    width: 100%;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .gift-desc {
+    font-size: 14px;
+    line-height: 1.9;
+    color: var(--text-main);
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .gift-wear {
+    margin-top: 14px;
+    background: rgba(169,184,164,0.18);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--text-light);
+    border-left: 3px solid var(--sage);
+  }
+  .unlock-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--sage);
+    background: rgba(169,184,164,0.15);
+    border: 1px solid rgba(169,184,164,0.4);
+    border-radius: 20px;
+    padding: 2px 10px;
+    margin-bottom: 12px;
+  }
+
+  /* 礼物页下方提示 */
+  .gift-page-hint {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 12px;
+    color: var(--text-light);
+    opacity: 0.6;
+    letter-spacing: 1px;
+  }
+
+  /* ====== 总结区 ====== */
+  .summary-block {
+    font-size: 14px;
+    line-height: 1.9;
+    color: var(--text-main);
+    margin-bottom: 14px;
+  }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 14px 0;
+  }
+  @media (max-width: 360px) { .summary-grid { grid-template-columns: 1fr; } }
+  .summary-chip {
+    background: rgba(255,255,255,0.6);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    color: var(--text-main);
+    line-height: 1.7;
+    border: 1px solid rgba(255,255,255,0.8);
+  }
+  .summary-chip strong {
+    display: block;
+    color: var(--dusty-rose);
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+  .benefit-list {
+    list-style: none;
+    margin: 12px 0;
+    padding: 0;
+  }
+  .benefit-list li {
+    font-size: 14px;
+    line-height: 1.85;
+    color: var(--text-main);
+    padding: 4px 0 4px 20px;
+    position: relative;
+  }
+  .benefit-list li::before {
+    content: '•';
+    position: absolute;
+    left: 6px;
+    color: var(--dusty-rose);
+  }
+
+  /* ====== 结尾诗 ====== */
+  .poem-section {
+    text-align: center;
+    padding: 32px 20px 28px;
+    background: linear-gradient(135deg, rgba(185,167,192,0.2), rgba(221,184,164,0.2));
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.6);
+    box-shadow: 0 4px 20px rgba(180,150,130,0.1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    max-width: 600px;
+    width: 100%;
+  }
+  .poem-title {
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: 16px;
+    color: var(--dusty-rose);
+    margin-bottom: 20px;
+    letter-spacing: 2px;
+  }
+  .poem-lines {
+    font-family: 'ZCOOL XiaoWei', serif;
+    font-size: clamp(15px, 4vw, 18px);
+    line-height: 2.2;
+    color: var(--text-main);
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+  }
+  .poem-sign {
+    font-size: 13px;
+    color: var(--text-light);
+    line-height: 1.8;
+  }
+
+  /* ====== 底部 ====== */
+  .footer {
+    text-align: center;
+    padding: 16px;
+    font-size: 12px;
+    color: var(--text-light);
+    opacity: 0.7;
+  }
+
+  /* 结尾诗独立区块：撑满一屏并垂直居中 */
+  .section-center {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: transparent;
+    box-shadow: none;
+    border: none;
+    backdrop-filter: none;
+    padding: 40px 0;
+    margin-bottom: 0;
+  }
+  .section-center::before { display: none; }
+
+  /* ====== 响应式：窄屏 ====== */
+  @media (max-width: 760px) {
+    .page { padding: 0 16px 60px; }
+    .hero {
+      flex-direction: column;
+      gap: 20px;
+      padding: 48px 0 32px;
+      min-height: auto;
+    }
+    .hero-text { text-align: center; }
+    .hydrangea-row { justify-content: center !important; }
+    .hero-title { font-size: clamp(26px, 7vw, 38px); }
+    .section { padding: 24px 18px; }
+    .section-center { min-height: 100vh; }
+    .cat-wrap { height: 100px; }
+    .gift-page { padding: 40px 0; }
+    .gift-page-inner { padding: 24px 18px; }
+  }
+
+  /* ====== 滚动条 ====== */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(200,160,150,0.3); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<!-- 漂浮花瓣 -->
+<div class="petals-wrap" id="petals"></div>
+
+<!-- 背景音乐 -->
+<audio id="bgm" loop>
+  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+</audio>
+<button id="music-btn" title="播放/暂停背景音乐" onclick="showMusicPopup()">🎵</button>
+
+<!-- 音乐弹窗 -->
+<div class="music-popup" id="musicPopup">
+  <div class="music-popup-box">
+    <div class="music-popup-emoji">😝</div>
+    <div class="music-popup-title">哈哈骗小胖猪的</div>
+    <div class="music-popup-text">这里放不了音乐。<br>请你老公手动播放 🎵</div>
+    <div class="music-popup-btns">
+      <button class="popup-btn popup-btn-primary" onclick="callHusband()">呼叫老公 📞</button>
+      <button class="popup-btn popup-btn-secondary" onclick="closeMusicPopup()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- ===== HERO ===== -->
+  <div class="hero">
+    <div class="hero-text">
+      <div class="hero-deco">✿ ❀ ✿</div>
+      <h1 class="hero-title">致我的猪猪<br>2026的一封信</h1>
+      <p class="hero-sub">For 猪猪 · 2026 · 成都</p>
+      <div class="hydrangea-row" style="justify-content:flex-start;margin-top:24px;">
+        <svg width="52" height="52" viewBox="0 0 52 52"><g transform="translate(26,26)">
+          <circle cx="-8" cy="-8" r="6" fill="#b8aacc" opacity="0.7"/>
+          <circle cx="8" cy="-8" r="6" fill="#c9b8d8" opacity="0.7"/>
+          <circle cx="-8" cy="8" r="6" fill="#a99ec0" opacity="0.7"/>
+          <circle cx="8" cy="8" r="6" fill="#b8aacc" opacity="0.7"/>
+          <circle cx="0" cy="-11" r="5" fill="#c4b4d4" opacity="0.6"/>
+          <circle cx="0" cy="11" r="5" fill="#b0a4c4" opacity="0.6"/>
+          <circle cx="-11" cy="0" r="5" fill="#baaece" opacity="0.6"/>
+          <circle cx="11" cy="0" r="5" fill="#c0b4d0" opacity="0.6"/>
+          <circle cx="0" cy="0" r="4" fill="#d4c8e4" opacity="0.8"/>
+        </g></svg>
+        <svg width="52" height="52" viewBox="0 0 52 52"><g transform="translate(26,26)">
+          <circle cx="-8" cy="-8" r="6" fill="#ddb8c0" opacity="0.7"/>
+          <circle cx="8" cy="-8" r="6" fill="#e4c4cc" opacity="0.7"/>
+          <circle cx="-8" cy="8" r="6" fill="#d4acb8" opacity="0.7"/>
+          <circle cx="8" cy="8" r="6" fill="#ddb8c0" opacity="0.7"/>
+          <circle cx="0" cy="-11" r="5" fill="#e0c0c8" opacity="0.6"/>
+          <circle cx="0" cy="11" r="5" fill="#d4b0bc" opacity="0.6"/>
+          <circle cx="-11" cy="0" r="5" fill="#d8b4c0" opacity="0.6"/>
+          <circle cx="11" cy="0" r="5" fill="#e0bcc8" opacity="0.6"/>
+          <circle cx="0" cy="0" r="4" fill="#f0d4dc" opacity="0.8"/>
+        </g></svg>
+        <svg width="52" height="52" viewBox="0 0 52 52"><g transform="translate(26,26)">
+          <circle cx="-8" cy="-8" r="6" fill="#a9b8a4" opacity="0.7"/>
+          <circle cx="8" cy="-8" r="6" fill="#b8c8b4" opacity="0.7"/>
+          <circle cx="-8" cy="8" r="6" fill="#a4b4a0" opacity="0.7"/>
+          <circle cx="8" cy="8" r="6" fill="#aebaa8" opacity="0.7"/>
+          <circle cx="0" cy="-11" r="5" fill="#b4c0b0" opacity="0.6"/>
+          <circle cx="0" cy="11" r="5" fill="#a8b4a4" opacity="0.6"/>
+          <circle cx="-11" cy="0" r="5" fill="#acb8a8" opacity="0.6"/>
+          <circle cx="11" cy="0" r="5" fill="#b8c4b4" opacity="0.6"/>
+          <circle cx="0" cy="0" r="4" fill="#c8d4c4" opacity="0.8"/>
+        </g></svg>
+      </div>
+    </div>
+
+    <div class="hero-side">
+      <div class="cat-wrap">
+        <svg id="cat-sprite" width="72" height="80" viewBox="0 0 72 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="36" cy="60" rx="20" ry="17" fill="#F0EEEC"/>
+          <ellipse cx="36" cy="60" rx="18" ry="15" fill="#FAFAFA"/>
+          <ellipse cx="22" cy="73" rx="9" ry="6" fill="#F0EEEC"/>
+          <ellipse cx="50" cy="73" rx="9" ry="6" fill="#F0EEEC"/>
+          <path d="M54,56 Q66,46 62,58 Q60,65 52,62" stroke="#EBEBEB" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <path d="M54,56 Q66,46 62,58 Q60,65 52,62" stroke="#F8F8F8" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <circle cx="62" cy="54" r="4" fill="#F0EEEC"/>
+          <circle cx="36" cy="30" r="26" fill="#F0EEEC"/>
+          <circle cx="36" cy="30" r="24" fill="#FAFAFA"/>
+          <circle cx="26" cy="10" r="8" fill="#F0EEEC"/>
+          <circle cx="36" cy="7" r="9" fill="#F5F5F5"/>
+          <circle cx="46" cy="10" r="8" fill="#F0EEEC"/>
+          <circle cx="30" cy="7" r="6" fill="#F5F5F5"/>
+          <circle cx="42" cy="7" r="6" fill="#F5F5F5"/>
+          <ellipse cx="13" cy="26" rx="10" ry="12" fill="#EDE8E3"/>
+          <ellipse cx="13" cy="28" rx="7" ry="9" fill="#E8D0CC"/>
+          <ellipse cx="59" cy="26" rx="10" ry="12" fill="#EDE8E3"/>
+          <ellipse cx="59" cy="28" rx="7" ry="9" fill="#E8D0CC"/>
+          <circle cx="27" cy="28" r="8" fill="#1E1410"/>
+          <circle cx="45" cy="28" r="8" fill="#1E1410"/>
+          <circle cx="30" cy="25" r="3.5" fill="white"/>
+          <circle cx="48" cy="25" r="3.5" fill="white"/>
+          <circle cx="26" cy="31" r="1.5" fill="white" opacity="0.5"/>
+          <circle cx="44" cy="31" r="1.5" fill="white" opacity="0.5"/>
+          <ellipse cx="36" cy="38" rx="4" ry="3" fill="#1E1410"/>
+          <ellipse cx="34.5" cy="37" rx="1" ry="0.8" fill="#3A2A20" opacity="0.4"/>
+          <path d="M31,42 Q36,46 41,42" stroke="#CC8888" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          <line x1="36" y1="41" x2="36" y2="38" stroke="#CC8888" stroke-width="1.5"/>
+          <ellipse cx="18" cy="36" rx="8" ry="5" fill="#F4B8B8" opacity="0.4"/>
+          <ellipse cx="54" cy="36" rx="8" ry="5" fill="#F4B8B8" opacity="0.4"/>
+          <ellipse cx="25" cy="73" rx="7" ry="5" fill="#F5F5F5"/>
+          <ellipse cx="47" cy="73" rx="7" ry="5" fill="#F5F5F5"/>
+          <path d="M22,75 Q25,77 28,75" stroke="#E0D8D0" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+          <path d="M44,75 Q47,77 50,75" stroke="#E0D8D0" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <p style="font-size:12px;color:var(--text-light);letter-spacing:2px;opacity:0.7;">🐩 观战的丸丸</p>
+    </div>
+  </div><!-- /hero -->
+
+
+  <!-- ===== 区块一：信件 ===== -->
+  <div class="section" id="sec-letter">
+    <h2 class="section-title">致我的猪猪2026的一封信</h2>
+    <div class="letter-body">
+<span class="letter-line">在这个2026已经过了快一半的时候起上这样的名字，显得更有纪念意义哈哈。转眼间是陪我的猪猪过的第二个生日，去年在新加坡、今年在成都，明年再换个新地方！</span>
+<span class="letter-line">今年的关键词是：业务。在我的业务开始稳定的同时，我的猪猪也开始逐渐探索自己的方向。先带上我的座右铭：人间何处不巉岩。在探索过程中，可能会遇到很多的难题，难以成交的业务、奇怪的合伙人、变动的行业情况，也会遇到很多挫折和打击。像之前聊到的，你结果思维导向的老公确实会优先想要有方案去解决遇到的问题，而不是去提供情绪价值和安慰，这个有提升空间！但是想说的是，不管我的猪猪遇到什么问题，你的老公会和你一起面对、共同解决，向着成为你坚强后盾与港湾的目标不断迈进。</span>
+<span class="letter-line">猪猪新的一岁里，你老公正在努力，可以早日解决双边父母的焦虑，确定父母端的婚姻关系，并且迎接咱们家的第三个成员。祝咱们感情越来越稳固，事业上顺利发展，早日暴富！爱我的小胖猪 💕💕💕</span>
+    </div>
+  </div>
+
+
+  <!-- 区块二：运势分析 -->
+  <div class="section" id="sec-fortune">
+    <h2 class="section-title">现在进入今天的节目：猪猪运势</h2>
+
+    <div class="fortune-item">
+      <p><strong>1. 金气过盛：</strong>金占了34%，且日柱辛酉自带"禄神"和桃花，能量很强。但当前大运（2025-2035庚子）又透出庚金"劫财"，相当于金的竞争、消耗特性被放大了。这会容易感到竞争压力大、金钱支出变多、存钱不易。</p>
+    </div>
+    <div class="fortune-item">
+      <p><strong>2. 火极弱：</strong>火只占3%，而且大运地支组成"申子辰三合水局"，水势很旺，水会克火，导致猪猪的事业机遇、行动力、贵人缘都容易被压制。有时候可能觉得明明有能力，却总是差一口气。</p>
+    </div>
+    <div class="fortune-item">
+      <p><strong>3. 木虽为喜用却受克：</strong>木占31%，代表你的财星（正财甲木、偏财乙木），按理说是不错的。但大运天干"庚金冲甲木"，加上原局金旺，木的能量被严重抑制。这会带来收入不稳定、竞争带来疲惫，而且日柱带"阴差阳煞"，金气太刚也容易让我们在感情中产生误会。</p>
+    </div>
+    <div class="fortune-item">
+      <p><strong>4. 吉星待激活：</strong>年柱有天德贵人、月德贵人，时柱有红鸾星和天财星——这些都是很好的吉星，但它们需要火和木来激活，否则就像宝藏埋在地下，发挥不出来。</p>
+    </div>
+
+    <div class="fortune-summary">
+      所以，未来几年（尤其是2026-2028），猪猪需要 <strong>"补火为主、补木为辅、避开金属和玉石"</strong>。
+    </div>
+
+    <div class="fortune-note">🎵 这个时候应该有音乐响起 🎵</div>
+  </div><!-- /sec-fortune -->
+
+
+  <!-- ===== 礼物环节引导页 ===== -->
+  <div class="gift-page" id="sec-gifts-intro">
+    <div class="gift-page-inner">
+      <div class="gift-page-title">🎁 礼物环节 · 有奖竞猜</div>
+      <div class="gift-page-sub">每份礼物需要回答问题并输入密码才能解锁 ✨</div>
+      <div class="hydrangea-row" style="margin:20px 0;">
+        <svg width="36" height="36" viewBox="0 0 36 36"><g transform="translate(18,18)">
+          <circle cx="-5" cy="-5" r="4" fill="#b8aacc" opacity="0.65"/>
+          <circle cx="5" cy="-5" r="4" fill="#c4b4d4" opacity="0.65"/>
+          <circle cx="-5" cy="5" r="4" fill="#aaA0c0" opacity="0.65"/>
+          <circle cx="5" cy="5" r="4" fill="#b8aacc" opacity="0.65"/>
+          <circle cx="0" cy="0" r="3" fill="#d0c4e0" opacity="0.8"/>
+        </g></svg>
+        <svg width="36" height="36" viewBox="0 0 36 36"><g transform="translate(18,18)">
+          <circle cx="-5" cy="-5" r="4" fill="#ddb8c0" opacity="0.65"/>
+          <circle cx="5" cy="-5" r="4" fill="#e4c4cc" opacity="0.65"/>
+          <circle cx="-5" cy="5" r="4" fill="#d4acb8" opacity="0.65"/>
+          <circle cx="5" cy="5" r="4" fill="#ddb8c0" opacity="0.65"/>
+          <circle cx="0" cy="0" r="3" fill="#f0d4dc" opacity="0.8"/>
+        </g></svg>
+        <svg width="36" height="36" viewBox="0 0 36 36"><g transform="translate(18,18)">
+          <circle cx="-5" cy="-5" r="4" fill="#a9b8a4" opacity="0.65"/>
+          <circle cx="5" cy="-5" r="4" fill="#b8c8b4" opacity="0.65"/>
+          <circle cx="-5" cy="5" r="4" fill="#a4b4a0" opacity="0.65"/>
+          <circle cx="5" cy="5" r="4" fill="#aebaa8" opacity="0.65"/>
+          <circle cx="0" cy="0" r="3" fill="#c8d4c4" opacity="0.8"/>
+        </g></svg>
+      </div>
+      <div class="gift-page-hint">👇 往下滑，开始解锁第一份礼物</div>
+    </div>
+  </div>
+
+
+  <!-- ===== 礼物1：红 + 绿 ===== -->
+  <div class="gift-page" id="sec-gift1">
+    <div class="gift-page-inner">
+      <div class="gift-page-title">🔴🟢</div>
+      <div class="gift-page-sub">回答问题解锁</div>
+
+      <div class="gift-card" id="gift1">
+        <div class="gift-card-title">红 + 绿</div>
+
+        <div class="gift-lock-area" id="lock1">
+          <div class="gift-question">❓ 请回答：结婚纪念日（8位数字，如YYYYMMDD）</div>
+          <div class="gift-input-row">
+            <input class="gift-input" type="password" id="pwd1" placeholder="输入密码…" inputmode="numeric"
+              onkeydown="if(event.key==='Enter') checkGift(1)">
+            <button class="gift-submit" onclick="checkGift(1)">解锁 🔓</button>
+          </div>
+          <div class="gift-error" id="err1">真是只小胖猪！🐷</div>
+        </div>
+
+        <div class="gift-content" id="content1">
+          <div class="unlock-badge">✅ 已解锁</div>
+          <!-- 红+绿 精美图案 -->
+          <div class="gift-img-placeholder">
+            <svg width="100%" viewBox="0 0 320 160" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="bg1" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" style="stop-color:#fff5f5"/>
+                  <stop offset="50%" style="stop-color:#fff8f0"/>
+                  <stop offset="100%" style="stop-color:#f0fff5"/>
+                </linearGradient>
+                <radialGradient id="redGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" style="stop-color:#ff6b6b"/>
+                  <stop offset="100%" style="stop-color:#cc4444"/>
+                </radialGradient>
+                <radialGradient id="greenGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" style="stop-color:#7dd87d"/>
+                  <stop offset="100%" style="stop-color:#4a9f4a"/>
+                </radialGradient>
+                <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#00000022"/>
+                </filter>
+              </defs>
+              <rect width="320" height="160" rx="16" fill="url(#bg1)"/>
+              <circle cx="20" cy="20" r="3" fill="#ff9999" opacity="0.4"/>
+              <circle cx="300" cy="30" r="4" fill="#99dd99" opacity="0.4"/>
+              <circle cx="40" cy="140" r="5" fill="#ff9999" opacity="0.3"/>
+              <circle cx="280" cy="130" r="3" fill="#99dd99" opacity="0.4"/>
+              <circle cx="160" cy="15" r="2" fill="#ffcc99" opacity="0.5"/>
+              <path d="M30,80 Q80,40 140,80 Q200,120 260,80 Q285,65 295,80"
+                    stroke="url(#redGlow)" stroke-width="5" fill="none" stroke-linecap="round" filter="url(#softShadow)"/>
+              <path d="M35,75 Q85,38 142,75 Q198,115 255,75"
+                    stroke="#ff8888" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.4"/>
+              <g filter="url(#softShadow)">
+                <circle cx="140" cy="80" r="18" fill="url(#greenGlow)"/>
+                <circle cx="140" cy="80" r="14" fill="#8fe08f" opacity="0.5"/>
+                <ellipse cx="135" cy="74" rx="6" ry="4" fill="white" opacity="0.6"/>
+                <circle cx="143" cy="86" r="3" fill="#3a7a3a" opacity="0.4"/>
+              </g>
+              <g filter="url(#softShadow)">
+                <circle cx="80" cy="55" r="8" fill="url(#redGlow)"/>
+                <circle cx="78" cy="52" r="3" fill="white" opacity="0.5"/>
+              </g>
+              <g filter="url(#softShadow)">
+                <circle cx="200" cy="105" r="8" fill="url(#redGlow)"/>
+                <circle cx="198" cy="102" r="3" fill="white" opacity="0.5"/>
+              </g>
+              <g filter="url(#softShadow)">
+                <circle cx="260" cy="75" r="6" fill="url(#redGlow)"/>
+                <circle cx="258" cy="73" r="2" fill="white" opacity="0.5"/>
+              </g>
+              <text x="160" y="148" text-anchor="middle" font-size="14" fill="#7a6a5a" font-family="serif">红 · 绿</text>
+            </svg>
+          </div>
+
+          <div class="gift-desc">这份是红绳上穿一颗绿色珠子，没有金属配件。本来我更喜欢桃木珠，但是因为不可抗力，需要绿色珠子进行调和。
+
+<strong>🔴 红绳的部分：</strong>红色属火，能直接补命里最缺的"火"。火可以克制过旺的金（火克金），从而减轻大运"庚金冲甲木"对正财的冲击，让主业收入、固定工资更稳定。同时，火能生土，猪猪财库就是未土（土代表积蓄），红绳的火可以稳固财库，减少意外破财。另外，时柱有"红鸾星"和"天财星"，红绳能直接激活它们——红鸾让我们的感情更稳定、减少误会；天财催旺偏财，比如副业、投资、意外的小收获。
+
+<strong>🟢 绿色珠子的部分：</strong>绿色和木材都属于"木"，木是猪猪喜用神，能补31%的木能量。木在这里有两个重要作用：第一，直接稳固财源——木就是正财和偏财的根基，木足了，收入就不容易大起大落；第二，木能生火——相当于给红绳的火不断"添柴"，让火持续有力，形成"木火通明"的好循环。而且这颗珠子很小，不会喧宾夺主，正好符合"红色为主、绿色为辅"的搭配。</div>
+          <div class="gift-wear">👗 <strong>佩戴建议：</strong>戴在左手腕（传统认为左手进气，容易吸纳火和木的能量）。</div>
+        </div>
+      </div>
+
+      <div class="gift-page-hint">👇 继续往下滑，解锁第二份礼物</div>
+    </div>
+  </div>
+
+
+  <!-- ===== 礼物2：粉 + 红 ===== -->
+  <div class="gift-page" id="sec-gift2">
+    <div class="gift-page-inner">
+      <div class="gift-page-title">🌸🔴</div>
+      <div class="gift-page-sub">回答问题解锁</div>
+
+      <div class="gift-card" id="gift2">
+        <div class="gift-card-title">粉 + 红</div>
+
+        <div class="gift-lock-area" id="lock2">
+          <div class="gift-question">❓ 请回答：猪猪老公的生日（8位数字，如YYYYMMDD）</div>
+          <div class="gift-input-row">
+            <input class="gift-input" type="password" id="pwd2" placeholder="输入密码…" inputmode="numeric"
+              onkeydown="if(event.key==='Enter') checkGift(2)">
+            <button class="gift-submit" onclick="checkGift(2)">解锁 🔓</button>
+          </div>
+          <div class="gift-error" id="err2">真是只小胖猪！🐷</div>
+        </div>
+
+        <div class="gift-content" id="content2">
+          <div class="unlock-badge">✅ 已解锁</div>
+          <!-- 粉+红 精美图案 -->
+          <div class="gift-img-placeholder">
+            <svg width="100%" viewBox="0 0 320 160" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="bg2" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" style="stop-color:#fff5f8"/>
+                  <stop offset="50%" style="stop-color:#fff0f5"/>
+                  <stop offset="100%" style="stop-color:#ffe8ee"/>
+                </linearGradient>
+                <radialGradient id="pinkGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" style="stop-color:#ffb6c1"/>
+                  <stop offset="100%" style="stop-color:#e08090"/>
+                </radialGradient>
+                <radialGradient id="roseGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" style="stop-color:#ff8090"/>
+                  <stop offset="100%" style="stop-color:#cc5050"/>
+                </radialGradient>
+                <radialGradient id="goldTiger" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" style="stop-color:#ffe066"/>
+                  <stop offset="100%" style="stop-color:#d4a020"/>
+                </radialGradient>
+              </defs>
+              <rect width="320" height="160" rx="16" fill="url(#bg2)"/>
+              <circle cx="25" cy="25" r="4" fill="#ffc0cb" opacity="0.5"/>
+              <circle cx="295" cy="20" r="3" fill="#ffb0c0" opacity="0.4"/>
+              <circle cx="50" cy="135" r="5" fill="#ffd0e0" opacity="0.3"/>
+              <circle cx="270" cy="140" r="4" fill="#ffc0d0" opacity="0.4"/>
+              <g transform="translate(90,80)" filter="url(#softShadow)">
+                <circle cx="0" cy="-35" r="11" fill="url(#pinkGlow)"/>
+                <circle cx="25" cy="-25" r="11" fill="url(#roseGlow)"/>
+                <circle cx="35" cy="0" r="11" fill="url(#pinkGlow)"/>
+                <circle cx="25" cy="25" r="11" fill="url(#roseGlow)"/>
+                <circle cx="0" cy="35" r="11" fill="url(#pinkGlow)"/>
+                <circle cx="-25" cy="25" r="11" fill="url(#roseGlow)"/>
+                <circle cx="-35" cy="0" r="11" fill="url(#pinkGlow)"/>
+                <circle cx="-25" cy="-25" r="11" fill="url(#roseGlow)"/>
+                <circle cx="0" cy="-39" r="4" fill="white" opacity="0.5"/>
+                <circle cx="29" cy="-29" r="4" fill="white" opacity="0.5"/>
+                <circle cx="39" cy="-4" r="4" fill="white" opacity="0.5"/>
+              </g>
+              <g transform="translate(210,75)" filter="url(#softShadow)">
+                <ellipse cx="0" cy="10" rx="28" ry="32" fill="url(#goldTiger)"/>
+                <ellipse cx="0" cy="5" rx="24" ry="28" fill="#ffe880" opacity="0.5"/>
+                <path d="M-12,0 Q0,-5 12,0" stroke="#b08020" stroke-width="3" fill="none" opacity="0.6"/>
+                <path d="M-14,10 Q0,5 14,10" stroke="#b08020" stroke-width="3" fill="none" opacity="0.6"/>
+                <path d="M-12,20 Q0,15 12,20" stroke="#b08020" stroke-width="3" fill="none" opacity="0.6"/>
+                <ellipse cx="-18" cy="-18" rx="10" ry="12" fill="#d4a020"/>
+                <ellipse cx="-18" cy="-18" rx="6" ry="8" fill="#ffcccb" opacity="0.7"/>
+                <ellipse cx="18" cy="-18" rx="10" ry="12" fill="#d4a020"/>
+                <ellipse cx="18" cy="-18" rx="6" ry="8" fill="#ffcccb" opacity="0.7"/>
+                <ellipse cx="-8" cy="2" rx="6" ry="7" fill="#3a2800"/>
+                <ellipse cx="8" cy="2" rx="6" ry="7" fill="#3a2800"/>
+                <circle cx="-6" cy="-1" r="3" fill="white"/>
+                <circle cx="10" cy="-1" r="3" fill="white"/>
+                <ellipse cx="0" cy="12" rx="5" ry="4" fill="#cc7070"/>
+                <circle cx="-18" cy="10" r="8" fill="#ffcccb" opacity="0.4"/>
+                <circle cx="18" cy="10" r="8" fill="#ffcccb" opacity="0.4"/>
+              </g>
+              <text x="160" y="148" text-anchor="middle" font-size="14" fill="#9a6a7a" font-family="serif">粉 · 红</text>
+            </svg>
+          </div>
+
+          <div class="gift-desc">这份是粉色和红色珠子相间，上面有一个老虎造型。
+
+<strong>💎 粉红珠子的部分：</strong>粉色和红色属火，能直接补命里最缺的"火"。火可以克制过旺的金（火克金），从而减轻大运"庚金冲甲木"对正财的冲击，让主业收入、固定工资更稳定。粉色柔和，红色热烈，相得益彰。同时，火能生土，猪猪财库就是未土（土代表积蓄），这能稳固财库，减少意外破财。另外，时柱有"天财星"，能催旺偏财，比如副业、投资、创意变现等。
+
+<strong>🐯 老虎造型的部分：</strong>老虎对应十二地支中的"寅"，寅属木。虎形饰品等于直接补入了强木。木是财星的根，而且寅木是甲木（正财）的强根，能大幅稳定收入，缓解大运劫财带来的竞争压力。另外，木能生火，这个虎形也会源源不断地给粉色红色的火"供能"。更重要的是，木可以疏通八字里过刚的金气，让小胖猪在感情中不那么"硬"，减少阴差阳错导致的别扭。最重要的是，虎代表你老公！</div>
+          <div class="gift-wear">👗 <strong>佩戴建议：</strong>可以和第一份戴在同一只手上（比如左手），或者戴在右手。</div>
+        </div>
+      </div>
+
+      <div class="gift-page-hint">👇 继续往下滑，解锁最后一份礼物</div>
+    </div>
+  </div>
+
+
+  <!-- ===== 礼物3：绿 ===== -->
+  <div class="gift-page" id="sec-gift3">
+    <div class="gift-page-inner">
+      <div class="gift-page-title">💚</div>
+      <div class="gift-page-sub">回答问题解锁</div>
+
+      <div class="gift-card" id="gift3">
+        <div class="gift-card-title">绿</div>
+
+        <div class="gift-lock-area" id="lock3">
+          <div class="gift-question">❓ 请回答：猪猪老公的农历生日（8位数字，如YYYYMMDD）</div>
+          <div class="gift-input-row">
+            <input class="gift-input" type="password" id="pwd3" placeholder="输入密码…" inputmode="numeric"
+              onkeydown="if(event.key==='Enter') checkGift(3)">
+            <button class="gift-submit" onclick="checkGift(3)">解锁 🔓</button>
+          </div>
+          <div class="gift-error" id="err3">真是只小胖猪！🐷</div>
+        </div>
+
+        <div class="gift-content" id="content3">
+          <div class="unlock-badge">✅ 已解锁</div>
+          <!-- 绿 精美图案 -->
+          <div class="gift-img-placeholder">
+            <svg width="100%" viewBox="0 0 320 160" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="bg3" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" style="stop-color:#f0fff5"/>
+                  <stop offset="50%" style="stop-color:#e8fff0"/>
+                  <stop offset="100%" style="stop-color:#d8f8e0"/>
+                </linearGradient>
+                <radialGradient id="crystalGlow" cx="30%" cy="30%" r="70%">
+                  <stop offset="0%" style="stop-color:#a0f0a0"/>
+                  <stop offset="50%" style="stop-color:#60c860"/>
+                  <stop offset="100%" style="stop-color:#3a9a3a"/>
+                </radialGradient>
+                <radialGradient id="innerGhost" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" style="stop-color:#c0ffc0" stop-opacity="0.8"/>
+                  <stop offset="100%" style="stop-color:#80e080" stop-opacity="0.2"/>
+                </radialGradient>
+              </defs>
+              <rect width="320" height="160" rx="16" fill="url(#bg3)"/>
+              <circle cx="30" cy="30" r="4" fill="#90ee90" opacity="0.5"/>
+              <circle cx="290" cy="25" r="3" fill="#98fb98" opacity="0.4"/>
+              <circle cx="45" cy="130" r="5" fill="#90ee90" opacity="0.3"/>
+              <circle cx="275" cy="135" r="4" fill="#98fb98" opacity="0.4"/>
+              <circle cx="160" cy="12" r="2" fill="#b0ffb0" opacity="0.6"/>
+              <g transform="translate(160,82)" filter="url(#softShadow)">
+                <circle cx="0" cy="-40" r="13" fill="url(#crystalGlow)"/>
+                <circle cx="28" cy="-28" r="13" fill="#70d070" opacity="0.9"/>
+                <circle cx="40" cy="0" r="13" fill="url(#crystalGlow)"/>
+                <circle cx="28" cy="28" r="13" fill="#70d070" opacity="0.9"/>
+                <circle cx="0" cy="40" r="13" fill="url(#crystalGlow)"/>
+                <circle cx="-28" cy="28" r="13" fill="#70d070" opacity="0.9"/>
+                <circle cx="-40" cy="0" r="13" fill="url(#crystalGlow)"/>
+                <circle cx="-28" cy="-28" r="13" fill="#70d070" opacity="0.9"/>
+                <circle cx="0" cy="-40" r="8" fill="url(#innerGhost)"/>
+                <circle cx="40" cy="0" r="8" fill="url(#innerGhost)"/>
+                <circle cx="-40" cy="0" r="8" fill="url(#innerGhost)"/>
+                <circle cx="0" cy="40" r="8" fill="url(#innerGhost)"/>
+                <circle cx="-3" cy="-46" r="5" fill="white" opacity="0.6"/>
+                <circle cx="37" cy="-4" r="5" fill="white" opacity="0.6"/>
+                <circle cx="-37" cy="4" r="5" fill="white" opacity="0.6"/>
+                <circle cx="3" cy="36" r="5" fill="white" opacity="0.6"/>
+              </g>
+              <circle cx="80" cy="45" r="3" fill="#a0ffa0" opacity="0.5"/>
+              <circle cx="240" cy="55" r="4" fill="#b0ffb0" opacity="0.4"/>
+              <circle cx="100" cy="120" r="3" fill="#a0ffa0" opacity="0.3"/>
+              <circle cx="220" cy="110" r="2" fill="#b0ffb0" opacity="0.5"/>
+              <text x="160" y="148" text-anchor="middle" font-size="14" fill="#5a8a5a" font-family="serif">绿</text>
+            </svg>
+          </div>
+
+          <div class="gift-desc">这份是绿幽灵的半透明珠，一半的绿色像是一片森林，对应木属性。
+
+<strong>🌿 核心作用：</strong>巩固财源，强化木的力量，间接生火。绿色是公认的"招财"色彩，从五行上看，它的绿色属木，正好对应喜用神。猪猪命里木虽然有31%，但被旺金克制，实际能发挥出来的不多。绿色就像给木气"加一层防护罩"，让正财和偏财不被劫财冲垮。
+
+<strong>✨ 具体助益：</strong>第一，稳定正财——比如主业收入，减少莫名其妙的扣款；第二，保护偏财——如果有兼职、理财、基金等，能减少亏损风险；第三，木生火，它和前两份配合，让整个"火"的能量持续不断。另外，猪猪年柱的天德贵人和月德贵人，也需要木来激活，绿色能帮你更容易遇到愿意帮你的贵人，尤其是在东方或南方方位活动时。</div>
+          <div class="gift-wear">👗 <strong>佩戴建议：</strong>可以和前两份交替戴，或者戴在右手。如果三份同时戴，建议第一份和第二份在左手，绿在右手。</div>
+        </div>
+      </div>
+
+      <div class="gift-page-hint">👇 继续往下滑，查看整体效果</div>
+    </div>
+  </div>
+
+
+  <!-- ===== 区块四：总结 ===== -->
+  <div class="section" id="sec-summary">
+    <h2 class="section-title">三、整体效果</h2>
+
+    <div class="summary-block">
+      这三份礼物不是各管各的，而是一个 <strong>"木火相生、泄金护财"</strong> 的小系统：
+    </div>
+
+    <div class="summary-grid">
+      <div class="summary-chip">
+        <strong>🔴🟢 红+绿 + 🌸🔴 粉+红</strong>
+        直接补火，激活红鸾（感情）、天财（偏财）、天德月德（贵人）。
+      </div>
+      <div class="summary-chip">
+        <strong>💚 绿</strong>
+        巩固木的力量，稳固财源（正财和偏财的根基），同时不断生火，让火不会熄灭。
+      </div>
+    </div>
+
+    <div class="summary-block">未来三年（2026-2028），这套能帮猪猪：</div>
+    <ul class="benefit-list">
+      <li>减少竞争压力和财务波动（化解劫财和庚金冲甲木）；</li>
+      <li>提升事业行动力和贵人缘（补火激活吉星）；</li>
+      <li>增进我们的感情稳定（红鸾星+木气疏通阴差阳错）；</li>
+      <li>催旺偏财和才华变现（天财星+食神生财）。</li>
+    </ul>
+  </div>
+
+  <!-- 结尾诗 - 独立区块，滑到后垂直居中 -->
+  <div class="section section-center" id="sec-poem">
+    <div class="poem-section">
+      <div class="poem-title">✦ 最后，祝我俩 ✦</div>
+
+      <div class="hydrangea-row" style="margin-bottom:20px;">
+        <svg width="36" height="36" viewBox="0 0 36 36"><g transform="translate(18,18)">
+          <circle cx="-5" cy="-5" r="4" fill="#b8aacc" opacity="0.65"/>
+          <circle cx="5" cy="-5" r="4" fill="#c4b4d4" opacity="0.65"/>
+          <circle cx="-5" cy="5" r="4" fill="#aaA0c0" opacity="0.65"/>
+          <circle cx="5" cy="5" r="4" fill="#b8aacc" opacity="0.65"/>
+          <circle cx="0" cy="0" r="3" fill="#d0c4e0" opacity="0.8"/>
+        </g></svg>
+        <svg width="36" height="36" viewBox="0 0 36 36"><g transform="translate(18,18)">
+          <circle cx="-5" cy="-5" r="4" fill="#ddb8c0" opacity="0.65"/>
+          <circle cx="5" cy="-5" r="4" fill="#e4c4cc" opacity="0.65"/>
+          <circle cx="-5" cy="5" r="4" fill="#d4acb8" opacity="0.65"/>
+          <circle cx="5" cy="5" r="4" fill="#ddb8c0" opacity="0.65"/>
+          <circle cx="0" cy="0" r="3" fill="#f0d4dc" opacity="0.8"/>
+        </g></svg>
+      </div>
+
+      <div class="poem-lines">
+        云路分驰千里月，<br>
+        灯窗同映一宵风。<br>
+        他年若化双鲤信，<br>
+        寄自天门最高峰。
+      </div>
+
+      <div style="display:flex;justify-content:center;margin:12px 0;">
+        <svg width="70" height="65" viewBox="0 0 70 65" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="35" cy="32" r="28" fill="#FEFEFE"/>
+          <circle cx="35" cy="32" r="26" fill="#FFFFFF"/>
+          <ellipse cx="15" cy="22" rx="12" ry="14" fill="#FEFEFE"/>
+          <ellipse cx="15" cy="25" rx="9" ry="11" fill="#FFE4E1"/>
+          <ellipse cx="55" cy="22" rx="12" ry="14" fill="#FEFEFE"/>
+          <ellipse cx="55" cy="25" rx="9" ry="11" fill="#FFE4E1"/>
+          <circle cx="26" cy="30" r="9" fill="#2D1F10"/>
+          <circle cx="44" cy="30" r="9" fill="#2D1F10"/>
+          <circle cx="29" cy="27" r="4" fill="white"/>
+          <circle cx="47" cy="27" r="4" fill="white"/>
+          <ellipse cx="35" cy="42" rx="5" ry="3.5" fill="#2D1F10"/>
+          <path d="M30,47 Q35,51 40,47" stroke="#D47070" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <ellipse cx="16" cy="38" rx="8" ry="6" fill="#FFB6B6" opacity="0.4"/>
+          <ellipse cx="54" cy="38" rx="8" ry="6" fill="#FFB6B6" opacity="0.4"/>
+          <circle cx="25" cy="12" r="7" fill="#F8F8F8"/>
+          <circle cx="35" cy="8" r="8" fill="#FEFEFE"/>
+          <circle cx="45" cy="12" r="7" fill="#F8F8F8"/>
+          <ellipse cx="35" cy="58" rx="18" ry="14" fill="#FEFEFE"/>
+          <path d="M53,52 Q63,42 60,58 Q58,64 50,62" stroke="#FEFEFE" stroke-width="10" fill="none" stroke-linecap="round"/>
+          <path d="M53,52 Q63,42 60,58 Q58,64 50,62" stroke="#FFFFFF" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <circle cx="60" cy="55" r="5" fill="#FEFEFE"/>
+        </svg>
+      </div>
+
+      <div class="poem-sign">
+        ——爱你的老公<br>
+        丙午年四月于成都
+      </div>
+    </div>
+  </div><!-- /sec-poem -->
+
+</div><!-- /page -->
+
+<div class="footer">🌸 Made with love · 致猪猪2026 🌸</div>
+
+<script>
+// ====== 可爱猫咪跟随鼠标 ======
+(function initCatMouseFollow() {
+  const cat = document.getElementById('cat-sprite');
+  if (!cat) return;
+
+  let mouseX = window.innerWidth / 2;
+  let mouseY = window.innerHeight / 3;
+  let catX = mouseX;
+  let catY = mouseY;
+
+  document.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+  });
+
+  document.addEventListener('touchmove', (e) => {
+    if (e.touches.length > 0) {
+      mouseX = e.touches[0].clientX;
+      mouseY = e.touches[0].clientY;
+    }
+  });
+
+  function animate() {
+    catX += (mouseX - catX) * 0.08;
+    catY += (mouseY - catY) * 0.08;
+
+    const offsetX = catX - mouseX;
+    const offsetY = catY - mouseY;
+
+    const rotation = offsetX * 0.03;
+    const scale = 1 + Math.abs(offsetX) * 0.0003;
+
+    cat.style.transform = `translate(${offsetX - 70}px, ${offsetY - 90}px) rotate(${rotation}deg) scale(${Math.min(scale, 1.15)})`;
+
+    requestAnimationFrame(animate);
+  }
+
+  animate();
+})();
+
+// ====== 密码配置 ======
+const PASSWORDS = { 1: '20241101', 2: '19980602', 3: '19980508' };
+
+function checkGift(id) {
+  const input = document.getElementById('pwd' + id);
+  const errEl = document.getElementById('err' + id);
+  const val = input.value.trim();
+  if (val === PASSWORDS[id]) {
+    errEl.classList.remove('show');
+    unlockGift(id, true);
+  } else {
+    errEl.classList.add('show');
+    input.value = '';
+    input.focus();
+    input.style.borderColor = '#c87070';
+    setTimeout(() => { input.style.borderColor = ''; }, 800);
+  }
+}
+
+function unlockGift(id, animate) {
+  const lockEl = document.getElementById('lock' + id);
+  const contentEl = document.getElementById('content' + id);
+  if (lockEl) lockEl.style.display = 'none';
+  if (contentEl) {
+    if (animate) {
+      contentEl.classList.add('unlocked');
+    }
+  }
+}
+
+// ====== 背景音乐 ======
+const bgm = document.getElementById('bgm');
+const musicBtn = document.getElementById('music-btn');
+
+function showMusicPopup() {
+  document.getElementById('musicPopup').classList.add('show');
+}
+function closeMusicPopup() {
+  document.getElementById('musicPopup').classList.remove('show');
+}
+function callHusband() {
+  alert('📞 老公！音乐来了！快打开播放器！');
+  closeMusicPopup();
+}
+
+// ====== 区块渐隐切换（基于 window 滚动） ======
+(function initPageFade() {
+  const page = document.querySelector('.page');
+  if (!page) return;
+  const sections = Array.from(page.children);
+
+  if (sections.length > 0) sections[0].classList.add('page-active');
+
+  let scrollTimeout = null;
+  window.addEventListener('scroll', function() {
+    if (scrollTimeout) clearTimeout(scrollTimeout);
+    scrollTimeout = setTimeout(function() {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      let nearestIdx = 0;
+      let nearestDist = Infinity;
+      sections.forEach((sec, i) => {
+        const secTop = sec.getBoundingClientRect().top + scrollTop;
+        const dist = Math.abs(secTop - scrollTop);
+        if (dist < nearestDist) {
+          nearestDist = dist;
+          nearestIdx = i;
+        }
+      });
+      sections.forEach((sec, i) => {
+        if (i === nearestIdx) {
+          sec.classList.add('page-active');
+        } else if (i < nearestIdx) {
+          sec.classList.remove('page-active');
+        }
+      });
+    }, 60);
+  });
+})();
+
+// ====== 漂浮花瓣 ======
+function createPetals() {
+  const wrap = document.getElementById('petals');
+  const colors = ['#ddb8c0','#c4b4d4','#a9c0b8','#e8d0b8','#b8c4d4','#d4c0b0'];
+  const count = 18;
+  for (let i = 0; i < count; i++) {
+    const petal = document.createElement('div');
+    petal.className = 'petal';
+    const size = 8 + Math.random() * 10;
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    const left = Math.random() * 100;
+    const duration = 8 + Math.random() * 14;
+    const delay = Math.random() * 12;
+    const shape = Math.random() > 0.5 ? '50%' : '40% 60% 60% 40%';
+    petal.style.cssText = `
+      left: ${left}%;
+      width: ${size}px;
+      height: ${size}px;
+      background: ${color};
+      border-radius: ${shape};
+      animation-duration: ${duration}s;
+      animation-delay: ${delay}s;
+      opacity: 0;
+    `;
+    wrap.appendChild(petal);
+  }
+}
+
+// ====== 入场动画 ======
+function initAnimations() {
+  const targets = document.querySelectorAll('.section-title,.gift-page-title,.letter-text,.fortune-item,.fortune-summary,.fortune-note,.summary-block,.summary-grid,.summary-tip');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  targets.forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+    observer.observe(el);
+  });
+}
+
+// ====== 初始化 ======
+document.addEventListener('DOMContentLoaded', () => {
+  createPetals();
+  initAnimations();
+});
+</script>
+</body>
+</html>
